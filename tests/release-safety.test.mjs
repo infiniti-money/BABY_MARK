@@ -52,3 +52,10 @@ test('Native release checks are mandatory and fail closed',()=>{
   assert.equal(result(...valid,native).ready,false);
  }
 });
+
+test('Từ chối phản hồi CI sai cấu trúc dù đủ bốn kiểm tra',()=>{
+ const valid=[ci,pages,android,ios];
+ for(const invalid of [null,0,'bad',[],{}, {name:'x',head_sha:sha}])assert.throws(()=>result(...valid,invalid),/Invalid check-run response/);
+ assert.throws(()=>evaluateChecks([null],sha),/Invalid check-run response/);
+ assert.throws(()=>evaluateChecks([{check_runs:valid}],[sha]),/Expected a full commit SHA/);
+});
