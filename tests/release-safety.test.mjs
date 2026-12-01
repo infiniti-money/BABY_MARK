@@ -52,3 +52,11 @@ test('Native release checks are mandatory and fail closed',()=>{
   assert.equal(result(...valid,native).ready,false);
  }
 });
+
+test('Từ chối phản hồi CI sai cấu trúc và SHA không phải chuỗi',()=>{
+ for(const malformed of [null,{},[null],[{check_runs:null}],[{check_runs:[ci,pages,android,ios,null]}],[{check_runs:[ci,pages,android,ios,42]}],[{check_runs:[ci,pages,android,ios,[]]}]]){
+  assert.throws(()=>evaluateChecks(malformed,sha),/Invalid check-run response/);
+ }
+ assert.throws(()=>evaluateChecks([{check_runs:[ci,pages,android,ios]}],[sha]),/Expected a full commit SHA/);
+ assert.equal(result(ci,pages,android,ios).ready,true);
+});
