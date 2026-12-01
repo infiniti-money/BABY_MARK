@@ -1,4 +1,4 @@
-// Require exact SHA and trusted check providers. No GitHub write access.
+// Yêu cầu SHA chính xác và nhà cung cấp kiểm tra đáng tin cậy. Không ghi lên GitHub.
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 export const requiredChecks=[
@@ -8,12 +8,13 @@ export const requiredChecks=[
  ['ios','github-actions']
 ];
 export function evaluateChecks(pages,sha){
- if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Expected a full commit SHA');
- if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p.check_runs)))throw Error('Invalid check-run response');
+ if(typeof sha!=='string'||!/^[a-f0-9]{40}$/.test(sha))throw Error('Expected a full commit SHA');
+ if(!Array.isArray(pages)||!pages.length||pages.some(p=>!p||!Array.isArray(p.check_runs)))throw Error('Invalid check-run response');
  const runs=pages.flatMap(p=>p.check_runs);
+ if(runs.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid check-run response');
  const checks=requiredChecks.map(([name,slug])=>{
   const matching=runs.filter(r=>r.name===name&&r.app?.slug===slug&&r.head_sha===sha);
-  // With filter=latest, multiple matching checks are ambiguous; fail closed.
+  // Với filter=latest, nhiều kết quả trùng là mơ hồ; từ chối phát hành.
   const r=matching.length===1?matching[0]:null;
   const result=matching.length>1?'ambiguous':!r?'missing':r.status!=='completed'?'pending':r.conclusion==='success'?'success':'failed';
   return {name,provider:slug,result,conclusion:r?.conclusion??null};
