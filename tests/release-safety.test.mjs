@@ -59,3 +59,11 @@ test('Từ chối phản hồi CI sai cấu trúc dù đủ bốn kiểm tra',()
  assert.throws(()=>evaluateChecks([null],sha),/Invalid check-run response/);
  assert.throws(()=>evaluateChecks([{check_runs:valid}],[sha]),/Expected a full commit SHA/);
 });
+
+test('Từ chối trang CI sai cấu trúc và giữ đường thành công',()=>{
+ const valid=[ci,pages,android,ios];
+ for(const malformed of [null,{},[{check_runs:null}],[{check_runs:[...valid,42]}]]){
+  assert.throws(()=>evaluateChecks(malformed,sha),/Invalid check-run response/);
+ }
+ assert.equal(result(...valid).ready,true);
+});
