@@ -18,7 +18,7 @@
     "demo": "npm run check:runtime && node scripts/local-test-server.mjs --demo"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "esbuild": "0.28.2",
     "miniflare": "5.20261123.0-beta",
     "wrangler": "4.168.0"
